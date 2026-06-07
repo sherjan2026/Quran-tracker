@@ -1,0 +1,284 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .header { padding: 1.5rem 0 1rem; }
+  .header h2 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+  .header p { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+  .stat-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .stat-value.good { color: #1D9E75; }
+  .stat-value.warn { color: #BA7517; }
+  .stat-value.danger { color: #E24B4A; }
+
+  .table-wrap { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+  thead { background: var(--color-background-secondary); }
+  th { padding: 10px 12px; text-align: left; font-weight: 500; font-size: 12px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+  th:nth-child(1) { width: 52px; }
+  th:nth-child(2) { width: 130px; }
+  th:nth-child(3) { width: 130px; }
+  th:nth-child(4) { width: 90px; }
+  th:nth-child(5) { width: 80px; }
+  th:nth-child(6) { width: auto; }
+  th:nth-child(7) { width: 36px; }
+  td { padding: 8px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: middle; color: var(--color-text-primary); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--color-background-secondary); }
+
+  .para-num { font-weight: 500; font-size: 13px; text-align: center; }
+  .para-name { font-size: 12px; color: var(--color-text-secondary); margin-top: 1px; }
+
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .badge-good { background: #E1F5EE; color: #0F6E56; }
+  .badge-warn { background: #FAEEDA; color: #854F0B; }
+  .badge-danger { background: #FCEBEB; color: #A32D2D; }
+  .badge-none { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+
+  input[type="date"] { font-size: 12px; padding: 4px 6px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); width: 118px; cursor: pointer; }
+  input[type="date"]:focus { outline: none; box-shadow: 0 0 0 2px var(--color-border-secondary); }
+
+  .comment-cell { position: relative; }
+  .comment-display { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; cursor: pointer; }
+  .comment-display:empty::before { content: 'Add note…'; color: var(--color-text-tertiary); font-style: italic; }
+  .comment-display:hover { color: var(--color-text-primary); }
+
+  .comment-edit { display: none; position: fixed; z-index: 99; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-lg); box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 12px; width: 260px; }
+  .comment-edit textarea { width: 100%; height: 80px; font-size: 13px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px; resize: none; background: var(--color-background-secondary); color: var(--color-text-primary); font-family: var(--font-sans); }
+  .comment-edit textarea:focus { outline: none; border-color: var(--color-border-secondary); }
+  .comment-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+  .comment-btns button { font-size: 12px; padding: 4px 12px; border-radius: var(--border-radius-md); cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .comment-btns button.save { background: #7F77DD; color: #fff; border-color: #7F77DD; }
+
+  .btn-clear-row { background: none; border: none; cursor: pointer; color: var(--color-text-tertiary); padding: 2px 4px; border-radius: 4px; font-size: 14px; line-height: 1; }
+  .btn-clear-row:hover { color: #E24B4A; background: #FCEBEB; }
+
+  .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filter-row select { font-size: 12px; padding: 5px 10px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); cursor: pointer; }
+  .filter-row input[type="text"] { font-size: 12px; padding: 5px 10px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); width: 150px; }
+  .filter-label { font-size: 12px; color: var(--color-text-secondary); }
+
+  .progress-bar-wrap { background: var(--color-background-secondary); border-radius: 20px; height: 6px; overflow: hidden; margin-top: 6px; }
+  .progress-bar-fill { height: 100%; border-radius: 20px; background: #7F77DD; transition: width 0.4s ease; }
+</style>
+
+<h2 class="sr-only">Quran memorization tracker — 30 paras with revision dates and notes</h2>
+
+<div class="header">
+  <h2><i class="ti ti-book" aria-hidden="true" style="font-size:18px; margin-right:8px; vertical-align:-2px; color:#7F77DD;"></i>Quran memorization tracker</h2>
+  <p>Track revision dates, days since last review, and notes for all 30 paras</p>
+</div>
+
+<div class="stats-row" id="statsRow"></div>
+
+<div class="filter-row">
+  <span class="filter-label">Filter:</span>
+  <select id="filterStatus" onchange="renderTable()">
+    <option value="all">All paras</option>
+    <option value="good">On track (≤7 days)</option>
+    <option value="warn">Due soon (8–14 days)</option>
+    <option value="danger">Overdue (15+ days)</option>
+    <option value="none">Not yet revised</option>
+  </select>
+  <input type="text" id="searchBox" placeholder="Search para name…" oninput="renderTable()" />
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Para</th>
+        <th>Name</th>
+        <th>Last revised</th>
+        <th>Days ago</th>
+        <th>Status</th>
+        <th>Notes</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<div class="comment-edit" id="commentEdit">
+  <textarea id="commentTA" placeholder="Write your notes for this para…"></textarea>
+  <div class="comment-btns">
+    <button onclick="cancelComment()">Cancel</button>
+    <button class="save" onclick="saveComment()">Save</button>
+  </div>
+</div>
+
+<script>
+const PARA_NAMES = [
+  "Alif Lam Mim","Sayaqool","Tilka ar-Rusul","Lan Tanaloo","Wal Muhsanat",
+  "La Yuhibbullah","Wa Iza Sami'u","Wa Lau Annana","Qalal Malao","Wa A'lamu",
+  "Ya'tazeroon","Wa Ma Min Dabbah","Wa Ma Ubarri'u","Rubama","Subhanallazi",
+  "Qala Alam","Iqtaraba","Qad Aflaha","Wa Qalallazina","Amman Khalaqa",
+  "Utlu Ma Uhiya","Wa Man Yaqnut","Wa Mali","Faman Azlamu","Ilayhi Yuraddu",
+  "Ha Mim","Qala Fama Khatbukum","Qad Sami'Allah","Tabarakallazi","Amma"
+];
+
+let data = JSON.parse(localStorage.getItem('quranTracker') || 'null') || PARA_NAMES.map((n,i) => ({
+  id: i+1, name: n, date: '', comment: ''
+}));
+
+function save() {
+  try { localStorage.setItem('quranTracker', JSON.stringify(data)); } catch(e){}
+}
+
+function daysSince(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  d.setHours(0,0,0,0);
+  return Math.floor((now - d) / 86400000);
+}
+
+function statusOf(days) {
+  if (days === null) return 'none';
+  if (days <= 7) return 'good';
+  if (days <= 14) return 'warn';
+  return 'danger';
+}
+
+function badgeHTML(days) {
+  if (days === null) return '<span class="badge badge-none">Not set</span>';
+  const s = statusOf(days);
+  const cls = s === 'good' ? 'badge-good' : s === 'warn' ? 'badge-warn' : 'badge-danger';
+  const label = s === 'good' ? 'On track' : s === 'warn' ? 'Due soon' : 'Overdue';
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function renderStats() {
+  const total = data.length;
+  const revised = data.filter(d => d.date).length;
+  const good = data.filter(d => statusOf(daysSince(d.date)) === 'good').length;
+  const overdue = data.filter(d => statusOf(daysSince(d.date)) === 'danger').length;
+  const pct = Math.round((revised / total) * 100);
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat">
+      <div class="stat-label">Total paras</div>
+      <div class="stat-value">${total}</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Revised</div>
+      <div class="stat-value">${revised}</div>
+      <div class="stat-label" style="font-size:11px;margin-top:2px;">${pct}% complete</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">On track</div>
+      <div class="stat-value good">${good}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Overdue</div>
+      <div class="stat-value ${overdue > 0 ? 'danger' : ''}">${overdue}</div>
+    </div>
+  `;
+}
+
+function renderTable() {
+  const filter = document.getElementById('filterStatus').value;
+  const search = document.getElementById('searchBox').value.toLowerCase();
+
+  const filtered = data.filter(row => {
+    const days = daysSince(row.date);
+    const s = statusOf(days);
+    const matchFilter = filter === 'all' || s === filter;
+    const matchSearch = !search || row.name.toLowerCase().includes(search) || String(row.id).includes(search);
+    return matchFilter && matchSearch;
+  });
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = filtered.map(row => {
+    const days = daysSince(row.date);
+    const daysText = days === null ? '—' : days === 0 ? 'Today' : `${days}d`;
+    return `
+      <tr>
+        <td class="para-num">${row.id}</td>
+        <td>
+          <div style="font-size:13px; font-weight:500;">${row.name}</div>
+          <div class="para-name">Para ${row.id}</div>
+        </td>
+        <td>
+          <input type="date" value="${row.date}" onchange="setDate(${row.id-1}, this.value)"
+            max="${new Date().toISOString().split('T')[0]}" />
+        </td>
+        <td style="font-size:13px; font-weight:500; color:${days === null ? 'var(--color-text-tertiary)' : days > 14 ? '#E24B4A' : days > 7 ? '#BA7517' : '#1D9E75'}">
+          ${daysText}
+        </td>
+        <td>${badgeHTML(days)}</td>
+        <td class="comment-cell">
+          <div class="comment-display" onclick="openComment(${row.id-1}, this)" title="${row.comment}">${row.comment}</div>
+        </td>
+        <td>
+          <button class="btn-clear-row" onclick="clearRow(${row.id-1})" title="Clear this row" aria-label="Clear para ${row.id}">
+            <i class="ti ti-x" aria-hidden="true"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--color-text-secondary);font-size:13px;">No paras match this filter.</td></tr>`;
+  }
+}
+
+function setDate(idx, val) {
+  data[idx].date = val;
+  save();
+  renderStats();
+  renderTable();
+}
+
+function clearRow(idx) {
+  data[idx].date = '';
+  data[idx].comment = '';
+  save();
+  renderStats();
+  renderTable();
+}
+
+let activeCommentIdx = null;
+
+function openComment(idx, el) {
+  activeCommentIdx = idx;
+  const edit = document.getElementById('commentEdit');
+  const rect = el.getBoundingClientRect();
+  document.getElementById('commentTA').value = data[idx].comment;
+  edit.style.display = 'block';
+  const top = rect.bottom + window.scrollY + 4;
+  const left = Math.min(rect.left + window.scrollX, window.innerWidth - 280);
+  edit.style.top = top + 'px';
+  edit.style.left = left + 'px';
+  setTimeout(() => document.getElementById('commentTA').focus(), 10);
+}
+
+function saveComment() {
+  if (activeCommentIdx === null) return;
+  data[activeCommentIdx].comment = document.getElementById('commentTA').value.trim();
+  save();
+  renderTable();
+  cancelComment();
+}
+
+function cancelComment() {
+  document.getElementById('commentEdit').style.display = 'none';
+  activeCommentIdx = null;
+}
+
+document.addEventListener('click', e => {
+  const edit = document.getElementById('commentEdit');
+  if (!edit.contains(e.target) && !e.target.classList.contains('comment-display')) {
+    cancelComment();
+  }
+});
+
+renderStats();
+renderTable();
+</script>
